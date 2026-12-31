@@ -1,120 +1,671 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BlissHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --bg-deep: #0b0311;
+      --bg-surface: rgba(255, 255, 255, 0.05);
+      --bg-surface-hover: rgba(255, 255, 255, 0.09);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-accent: rgba(255, 127, 160, 0.65);
+
+      --text-main: #f9f3f5;
+      --text-muted: rgba(249, 243, 245, 0.65);
+
+      --accent: #e06c88;
+      --accent-bright: #ff7fa0;
+      --accent-glow: rgba(224, 108, 136, 0.38);
+      --gold: #f5c451;
+      --gold-soft: rgba(245, 196, 81, 0.16);
+
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(255, 127, 160, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 92% 16%, rgba(138, 60, 180, 0.2) 0%, transparent 42%),
+        linear-gradient(180deg, #160518 0%, #09020e 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 18px 16px 96px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 22px;
+      padding-top: 8px;
+    }
+
+    .brand {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      color: #ffffff;
+      text-shadow: 0 2px 20px rgba(255, 127, 160, 0.45);
+      user-select: none;
+    }
+
+    .brand span {
+      color: var(--accent-bright);
+      font-weight: 900;
+      margin-left: 2px;
+    }
+
+    .brand::before {
+      content: '';
+      position: absolute;
+      top: -11px;
+      left: -4px;
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 12px solid transparent;
+      border-bottom: 13px solid #e53935;
+      transform: rotate(-18deg);
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .brand::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: -5px;
+      width: 19px;
+      height: 5px;
+      background: #ffffff;
+      border-radius: 99px;
+      transform: rotate(-18deg);
+      box-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.35),
+        12px -12px 0 1px #ffffff;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .badge-18 {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(229, 57, 53, 0.18);
+      border: 1px solid rgba(229, 57, 53, 0.45);
+      color: #ff8a80;
+    }
+
+    .lang-btn,
+    .balance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+
+    .balance-pill {
+      background: var(--gold-soft);
+      border-color: rgba(245, 196, 81, 0.4);
+      color: var(--gold);
+    }
+
+    .lang-btn:active,
+    .balance-pill:active,
+    .primary-btn:active,
+    .pack-item:active,
+    .plan-card:active,
+    .filter-pill:active {
+      transform: scale(0.97);
+    }
+
+    .card-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    .card-box h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .plan-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-lg);
+      padding: 13px 18px;
+      margin-top: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, #ff7fa0 0%, #c2185b 100%);
+      box-shadow: 0 8px 20px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    .pack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .pack-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 14px 10px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .pack-item.active {
+      background: linear-gradient(160deg, rgba(255, 127, 160, 0.24) 0%, rgba(194, 24, 91, 0.14) 100%);
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 1px var(--accent-bright);
+    }
+
+    .pack-count {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .pack-cost {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 22px 2px 12px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .plans-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .plan-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 16px 18px;
+      cursor: pointer;
+    }
+
+    .plan-card.vault {
+      background: linear-gradient(145deg, rgba(245, 196, 81, 0.16) 0%, rgba(255, 127, 160, 0.16) 100%);
+      border-color: rgba(245, 196, 81, 0.5);
+    }
+
+    .plan-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .plan-name {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .plan-price {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold);
+    }
+
+    .plan-stats {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      margin-bottom: 4px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .filter-pill {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .media-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .media-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 127, 160, 0.18);
+      color: var(--accent-bright);
+      margin-bottom: 8px;
+    }
+
+    .media-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 24px;
+      padding: 13px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(24, 10, 34, 0.96);
+      border: 1px solid var(--border-accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      background: #160720;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--border-subtle);
+      padding: 20px 18px 28px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .lang-option {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 14px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-
   <header class="header">
     <div class="brand">Bliss<span>Hub</span></div>
     <div class="header-actions">
       <span class="badge-18">18+</span>
-      <button class="lang-btn" onclick="openLangModal()">🌐 <span id="current-lang">NL</span></button>
-      <div class="balance-pill">0 <span>★</span></div>
+      <button class="lang-btn" id="lang-btn" type="button" onclick="openLangModal()">NL</button>
+      <button class="balance-pill" id="balance-btn" type="button" onclick="openStarsTopup()">
+        ★ <span id="balance-value">1200</span>
+      </button>
     </div>
   </header>
 
-  <main id="tab-shop" class="tab-content active">
-    <div class="card-box">
-      <h3>Voorproefje van de dag</h3>
-      <p class="plan-desc">Elke 24 uur gratis</p>
-      <button class="primary-btn" style="margin-top: 10px;" onclick="claimDaily()">Gratis bekijken</button>
-    </div>
+  <main>
+    <section class="card-box">
+      <h3 id="preview-title">Voorproefje van de dag</h3>
+      <p class="plan-desc" id="preview-desc">Elke 24 uur gratis</p>
+      <button class="primary-btn" id="preview-btn" type="button" onclick="claimFreePreview()">Gratis bekijken</button>
+    </section>
 
-    <div class="card-box">
-      <h3>Meteen toegang</h3>
-      <div class="pack-grid">
-        <div class="pack-item" onclick="selectPack(this, 1, 50)">
-          <div class="pack-count">1</div>
-          <div class="pack-cost">50 ★</div>
+    <section class="card-box">
+      <h3 id="packs-title">Meteen toegang</h3>
+      <div class="pack-grid" id="pack-grid">
+        <div class="pack-item active" data-stars="50" data-cost="3" onclick="selectPack(this)">
+          <span class="pack-count">50 ★</span>
+          <span class="pack-cost">3 ★</span>
         </div>
-        <div class="pack-item" onclick="selectPack(this, 3, 120)">
-          <div class="pack-count">3</div>
-          <div class="pack-cost">120 ★</div>
+        <div class="pack-item" data-stars="120" data-cost="5" onclick="selectPack(this)">
+          <span class="pack-count">120 ★</span>
+          <span class="pack-cost">5 ★</span>
         </div>
-        <div class="pack-item" onclick="selectPack(this, 5, 180)">
-          <div class="pack-count">5</div>
-          <div class="pack-cost">180 ★</div>
+        <div class="pack-item" data-stars="180" data-cost="10" onclick="selectPack(this)">
+          <span class="pack-count">180 ★</span>
+          <span class="pack-cost">10 ★</span>
         </div>
-        <div class="pack-item active" onclick="selectPack(this, 10, 300)">
-          <div class="pack-count">10</div>
-          <div class="pack-cost">300 ★</div>
+        <div class="pack-item" data-stars="300" data-cost="300" onclick="selectPack(this)">
+          <span class="pack-count">Coping mechanism 300</span>
+          <span class="pack-cost">300 ★</span>
         </div>
       </div>
-      <button id="buy-pack-btn" class="primary-btn" onclick="buySelectedPack()">Kopen voor 300 ★</button>
-    </div>
+      <button class="primary-btn" id="buy-pack-btn" type="button" onclick="buySelectedPack()">Kopen voor 300 ★</button>
+    </section>
 
     <div class="section-head">
-      <h2 class="section-title">Clubniveaus</h2>
-      <a href="#" class="section-link" onclick="compareLevels(event)">Niveaus vergelijken</a>
+      <h2 class="section-title" id="tiers-title">Clubniveaus</h2>
     </div>
 
-    <div class="plans-list">
-      <div class="plan-card" onclick="selectPlan('VIP', 300)">
+    <section class="plans-list">
+      <div class="plan-card" onclick="purchasePlan('VIP', 300)">
         <div class="plan-top">
           <span class="plan-name">VIP</span>
           <span class="plan-price">300 ★</span>
         </div>
         <div class="plan-stats">5.000+ • Foto's en video's</div>
-        <div class="plan-desc">Privéarchief met foto's en video's</div>
+        <p class="plan-desc">Privéarchief met foto's en video's</p>
       </div>
 
-      <div class="plan-card" onclick="selectPlan('ELITE', 700)">
+      <div class="plan-card" onclick="purchasePlan('ELITE', 700)">
         <div class="plan-top">
           <span class="plan-name">ELITE</span>
           <span class="plan-price">700 ★</span>
         </div>
         <div class="plan-stats">10.000+ • Foto's en video's</div>
-        <div class="plan-desc">Meer content en privéchats met modellen</div>
+        <p class="plan-desc">Meer content en privéchats met modellen</p>
       </div>
 
-      <div class="plan-card" onclick="selectPlan('PREMIUM', 1500)">
+      <div class="plan-card" onclick="purchasePlan('PREMIUM', 1500)">
         <div class="plan-top">
           <span class="plan-name">PREMIUM</span>
           <span class="plan-price">1.500 ★</span>
         </div>
         <div class="plan-stats">15.000+ • Foto's en video's</div>
-        <div class="plan-desc">Modellen maken speciaal voor jou foto's en video's en sturen ze rechtstreeks naar je toe.</div>
+        <p class="plan-desc">Modellen maken speciaal voor jou foto's en video's</p>
       </div>
 
-      <div class="plan-card vault" onclick="selectPlan('ULTIMATE VAULT', 5000)">
+      <div class="plan-card vault" onclick="purchasePlan('Knife Aus VIP 5000+', 5000)">
         <div class="plan-top">
-          <span class="plan-name">ULTIMATE VAULT</span>
+          <span class="plan-name">Knife Aus VIP 5000+ ★</span>
           <span class="plan-price">5.000 ★</span>
         </div>
         <div class="plan-stats">100.000+ • Foto's en video's</div>
-        <div class="plan-desc">Voltooi VIP, ELITE en PREMIUM om ULTIMATE VAULT te ontgrendelen.</div>
+        <p class="plan-desc">Voltooi VIP, ELITE en PREMIUM om ULTIMATE VAULT te ontgrendelen.</p>
       </div>
-    </div>
-  </main>
+    </section>
 
-  <main id="tab-packs" class="tab-content">
-    <div class="card-box">
-      <h3>Eenmalige aankoop</h3>
-      <p class="plan-desc" style="margin-top: 6px;">Выберите готовый пак или откройте доступ к архиву.</p>
-    </div>
-  </main>
-
-  <main id="tab-collect" class="tab-content">
     <div class="section-head">
-      <h2 class="section-title">Collectie</h2>
+      <h2 class="section-title" id="collection-title">Collectie</h2>
     </div>
+
     <div class="filter-row">
-      <button class="filter-pill active" onclick="setFilter(this, 'all')">Alles</button>
-      <button class="filter-pill" onclick="setFilter(this, 'video')">Video's</button>
-      <button class="filter-pill" onclick="setFilter(this, 'foto')">Foto's</button>
+      <button class="filter-pill active" id="filter-all" type="button" onclick="setMediaFilter('all')">Alles</button>
+      <button class="filter-pill" id="filter-video" type="button" onclick="setMediaFilter('video')">Video's</button>
+      <button class="filter-pill" id="filter-photo" type="button" onclick="setMediaFilter('photo')">Foto's</button>
     </div>
-    <div class="card-box" style="text-align: center; padding: 32px 16px;">
-      <p class="plan-desc">Hier staat nog geen content</p>
-      <button class="primary-btn" style="margin-top: 14px; width: auto; padding: 10px 18px;" onclick="switchTab('tab-shop', document.querySelector('.bottom-nav .nav-item:nth-child(1)'))">Bundel kiezen</button>
-    </div>
+
+    <section class="media-grid" id="media-grid"></section>
   </main>
 
-  <main id="tab-profile" class="tab-content">
-    <div class="menu-row" onclick="action('collect')">Collectie openen <span>›</span></div>
-    <div class="menu-row" onclick="action('club')">Club openen <span>›</span></div>
-    <div class="menu-row" style="background: rgba(158,33,70,0
+  <div class="modal-backdrop" id="lang-modal" onclick="closeLangModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-title" id="lang-modal-title">Taal kiezen</div>
+      <button class="lang-option" type="button" onclick="setLanguage('nl')"><span>🇳🇱 Nederlands</span><span>NL</span></button>
+      <button class="lang-option" type="button" onclick="setLanguage('ru')"><span>🇷🇺 Русский</span><span>RU</span></button>
+      <button class="lang-option" type="button" onclick="setLanguage('en')"><span>🇬🇧 English</span><span>EN</span></button>
+      <button class="primary-btn" id="close-lang-btn" type="button" onclick="closeLangModal()">Sluiten</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Замени на свою реферальную ссылку Kupikod (если нужна другая)
+    const KUPIKOD_REF_URL = 'https://kupikod.com/telegram-stars?ref=YOUR_REF';
+    // Укажи @username получателя звёзд в Telegram (без @ или с @)
+    const OWNER_TELEGRAM_USERNAME = 'your_username';
+
+    const I18N = {
+      nl: {
+        previewTitle: 'Voorproefje van de dag',
+        previewDesc: 'Elke 24 uur gratis',
+        previewBtn: 'Gratis bekijken',
+        packsTitle: 'Meteen toegang',
+        buyPrefix: 'Kopen voor',
+        tiersTitle: 'Clubniveaus',
+        collectionTitle: 'Collectie',
+        filterAll: 'Alles',
+        filterVideo: "Video's",
+        filterPhoto: "Foto's",
+        langModalTitle: 'Taal kiezen',
+        close: 'Sluiten',
+        videoTag: 'VIDEO',
+        photoTag: 'FOTO',
+        notEnough: 'Niet genoeg sterren op het saldo',
+        purchased: 'Aangekocht',
+        freeClaimed: 'Gratis preview geopend',
+        items: [
+          { type: 'video', title: 'Winter Club Reel #01' },
+          { type: 'photo', title: 'Neon Loft Set #04' },
+          { type: 'video', title: 'Backstage Cut #09' },
+          { type: 'photo', title: 'Velvet Portrait #12' }
+        ]
+      },
+      ru: {
+        previewTitle: 'Превью дня',
+        previewDesc: 'Бесплатно каждые 24 часа',
+        previewBtn: 'Смотреть бесплатно',
+        packsTitle: 'Мгновенный доступ',
+        buyPrefix: 'Купить за',
+        tiersTitle: 'Уровни клуба',
+        collectionTitle: 'Коллекция',
+        filterAll: 'Всё',
+        filterVideo: 'Видео',
+        filterPhoto: 'Фото',
+        langModalTitle: 'Выбор языка',
+        close: 'Закрыть',
+        videoTag: 'ВИДЕО',
+        photoTag: 'ФОТО',
+        notEnough: 'Недостаточно звёзд на балансе',
+        purchased: 'Оформлено',
+        freeClaimed: 'Бесплатный доступ открыт',
+        items: [
+          { type: 'video', title: 'Зимний ролик клуба #01' },
+          { type: 'photo', title: 'Неоновый сет #04' },
+          { type: 'video', title: 'Бэкстейдж #09' },
+          { type: 'photo', title: 'Портрет в бархате #12' }
+        ]
+      },
+      en: {
+        previewTitle: 'Daily Preview',
+        previewDesc: 'Free every 24 hours',
+        previewBtn: 'Watch for free',
+        packsTitle: 'Instant Access',
+        buyPrefix: 'Buy for',
+        tiersTitle: 'Club Tiers',
+        collectionTitle: 'Collection',
+        filterAll: 'All',
+        filterVideo: 'Videos',
+        filterPhoto: 'Photos',
+        langModalTitle: 'Choose language',
+        close: 'Close',
+        videoTag: 'VIDEO',
+        photoTag: 'PHOTO',
+        notEnough: 'Not enough stars on balance',
+        purchased: 'Purchased',
+        freeClaimed: 'Free preview unlocked',
+        items: [
+          { type: 'video', title: 'Winter Club Reel #01' },
+          { type: 'photo', title: 'Neon Loft Set #04' },
+          { type: 'video', title: 'Backstage Cut #09' },
+          { type: 'photo', title: 'Velvet Portrait #12' }
+        ]
+      }
+    };
+
+    let currentLang = 'nl';
+    let balance = 1200;
+    let selectedPack = { stars: 300, cost: 300 };
+    let currentFilter = 'all';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function updateBalanceUI() {
+      document.getElementById('balance-value').textContent = balance;
+    }
+
+    function openLangModal() {
+      document.getElementById('lang-modal').classList.add('open');
+    }
+
+    function closeLangModal(e) {
+      if (!e || e.target.id === 'lang-modal') {
+        document.getElementById('lang-modal').classList.remove('open');
+      }
+    }
+
+    function setLanguage(lang) {
+      currentLang = I18N[lang] ? lang : 'nl';
+      const t = I18N[currentLang];
+      document.getElementById('lang-btn').textContent = currentLang.toUpperCase();
+      document.getElementById('preview-title').textContent = t.previewTitle;
+      document.getElementById('preview-desc').textContent = t.previewDesc;
+      document.getElementById('preview-btn').textContent = t.previewBtn;
+      document.getElementById('packs-title').textContent = t.packsTitle;
+      document.getElementById('tiers-title').textContent = t.tiersTitle;
+      document.getElementById('collection-title').textContent = t.collectionTitle;
+      document.getElementById('filter-all').textContent = t.filterAll;
+      document.getElementById('filter-video').textContent = t.filterVideo;
+      document.getElementById('filter-photo').textContent = t.filterPhoto;
+      document.getElementById('lang-modal-title').textContent = t.langModalTitle;
+      document.getElementById('close-lang-btn').textContent = t.close;
+      updateBuyButton();
+      renderMedia();
+      closeLangModal();
+    }
+
+    function selectPack(el) {
+      document.querySelectorAll('.pack-item').forEach((item) => item.classList.remove('active'));
+      el.classList.add('active');
+      selectedPack = {
+        stars: Number(el.dataset.stars),
+        cost: Number(el.dataset.cost)
+      };
+      updateBuyButton();
+    }
+
+    function updateB
